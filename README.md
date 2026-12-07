@@ -30,7 +30,7 @@ ecosystem — everything the terminal dashboard does, in the browser.
 ## Install / نصب
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/sudoku-web-panel.git
+git clone https://github.com/amirmsv0003-design/sudoku-web-panel.git
 cd sudoku-web-panel
 sudo bash install.sh
 ```
