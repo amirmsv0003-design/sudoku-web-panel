@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}{{ t('nav_users') }} · {{ t('panel_title') }}{% endblock %}
+{% block content %}
+<div id="users-install" class="card alert" hidden>
+  <h2>{{ t('not_installed') }}</h2>
+  <p>{{ t('install_hint') }}</p>
+</div>
+
+<div id="users-body" hidden>
+  <div class="page-head">
+    <h1>◉ {{ t('users_title') }}</h1>
+    <div class="page-actions">
+      <button class="btn btn-ghost" id="users-refresh">⟳ {{ t('refresh') }}</button>
+      <button class="btn btn-primary" id="users-add-toggle">＋ {{ t('add_user') }}</button>
+    </div>
+  </div>
+
+  <div id="users-dirty" class="banner" hidden>
+    <span>⚠ {{ t('dirty') }}</span>
+    <button class="btn btn-sm btn-primary" id="users-apply">{{ t('apply_now') }}</button>
+  </div>
+
+  <div id="users-unsupported" class="card alert" hidden>
+    <h2>{{ t('kernel_no_users') }}</h2>
+    <p>{{ t('kernel_no_users_sub') }}</p>
+  </div>
+
+  <div id="users-api-off" class="banner warn" hidden>
+    <span id="users-hint"></span>
+    <button class="btn btn-sm btn-primary" id="enable-stats" hidden>{{ t('enable_stats') }}</button>
+  </div>
+
+  <form class="card form-grid" id="add-user-form" hidden>
+    <h3>{{ t('add_user') }}</h3>
+    <label class="field"><span>{{ t('alias') }}</span>
+      <input name="alias" required maxlength="32" autocomplete="off"></label>
+    <label class="field field-wide"><span>{{ t('client_key') }}</span>
+      <input name="key" autocomplete="off" spellcheck="false"></label>
+    <label class="field"><span>{{ t('down_limit') }}</span>
+      <input name="down" type="number" min="0" step="0.1" value="0"></label>
+    <label class="field"><span>{{ t('up_limit') }}</span>
+      <input name="up" type="number" min="0" step="0.1" value="0"></label>
+    <label class="field"><span>{{ t('quota_gb') }}</span>
+      <input name="data" type="number" min="0" step="1" value="0"></label>
+    <div class="form-actions">
+      <button class="btn btn-primary" type="submit">{{ t('add') }}</button>
+      <button class="btn btn-ghost" type="button" id="add-user-cancel">{{ t('cancel') }}</button>
+    </div>
+  </form>
+
+  <div class="card panel">
+    <div class="panel-head">
+      <h2>{{ t('users_title') }}</h2>
+      <div class="pill-row">
+        <span class="pill" id="users-summary">–</span>
+      </div>
+    </div>
+    <table class="table table-users">
+      <thead>
+        <tr>
+          <th>#</th><th>{{ t('user') }}</th><th>{{ t('state') }}</th>
+          <th>{{ t('down') }}</th><th>{{ t('up') }}</th>
+          <th>{{ t('used_month') }}</th><th>{{ t('quota') }}</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody id="users-tbody"></tbody>
+    </table>
+    <p class="muted empty" id="users-empty" hidden>{{ t('no_users_hint') }}</p>
+  </div>
+</div>
+
+<div id="user-modal-root"></div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+UsersPage.init();
+</script>
+{% endblock %}

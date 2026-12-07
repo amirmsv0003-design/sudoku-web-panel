@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}{{ t('nav_settings') }} · {{ t('panel_title') }}{% endblock %}
+{% block content %}
+<div id="set-install" class="card alert" hidden>
+  <h2>{{ t('not_installed') }}</h2>
+  <p>{{ t('install_hint') }}</p>
+</div>
+
+<div id="set-body" hidden>
+  <div class="page-head"><h1>☰ {{ t('settings_title') }}</h1></div>
+
+  <div class="two-col">
+    <section class="card panel">
+      <div class="panel-head"><h2>{{ t('change_port') }}</h2></div>
+      <form id="port-form" class="form-grid">
+        <label class="field"><span>{{ t('new_port') }}</span>
+          <input name="port" id="port-input" type="number" min="1" max="65535" required></label>
+        <div class="form-actions">
+          <button class="btn btn-primary" type="submit">{{ t('save') }}</button>
+        </div>
+      </form>
+      <p class="muted">{{ t('port_changed') }}</p>
+
+      <h3>{{ t('public_host') }}</h3>
+      <form id="host-form" class="form-grid">
+        <label class="field field-wide"><span>{{ t('public_host') }}</span>
+          <input name="host" id="host-input" placeholder="{{ t('auto_detect') }}" autocomplete="off"></label>
+        <div class="form-actions">
+          <button class="btn btn-primary" type="submit">{{ t('save') }}</button>
+        </div>
+      </form>
+
+      <h3>{{ t('warp') }}</h3>
+      <p class="muted" id="warp-note"></p>
+      <div class="form-actions">
+        <button class="btn btn-ghost" id="warp-toggle">–</button>
+      </div>
+    </section>
+
+    <section class="card panel">
+      <div class="panel-head"><h2>{{ t('change_password') }}</h2></div>
+      <form id="pw-form" class="form-grid">
+        <label class="field field-wide"><span>{{ t('username') }}</span>
+          <input name="username" id="pw-user" autocomplete="username" required></label>
+        <label class="field field-wide"><span>{{ t('old_password') }}</span>
+          <input name="current" type="password" autocomplete="current-password" required></label>
+        <label class="field field-wide"><span>{{ t('new_password') }}</span>
+          <input name="password" type="password" autocomplete="new-password" required minlength="8"></label>
+        <label class="field field-wide"><span>{{ t('confirm') }}</span>
+          <input name="confirm" type="password" autocomplete="new-password" required minlength="8"></label>
+        <div class="form-actions">
+          <button class="btn btn-primary" type="submit">{{ t('save') }}</button>
+        </div>
+      </form>
+
+      <h3>{{ t('panel_address') }}</h3>
+      <div class="code-row">
+        <code id="panel-url">–</code>
+        <button class="btn btn-ghost" data-copy="#panel-url">{{ t('copy') }}</button>
+      </div>
+    </section>
+  </div>
+
+  <section class="card panel danger">
+    <div class="panel-head"><h2>⚠ {{ t('danger_zone') }}</h2></div>
+    <p class="muted">{{ t('confirm_uninstall') }}</p>
+    <label class="check"><input type="checkbox" id="un-purge" checked> {{ t('purge') }}</label>
+    <label class="check"><input type="checkbox" id="un-panel"> {{ t('remove_panel') }}</label>
+    <label class="field field-wide">
+      <span>{{ t('type_to_confirm') }}</span>
+      <input id="un-confirm" autocomplete="off" spellcheck="false">
+    </label>
+    <div class="form-actions">
+      <button class="btn btn-danger" id="uninstall-btn" disabled>{{ t('uninstall') }}</button>
+    </div>
+  </section>
+</div>
+
+<div id="set-job-root"></div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+SettingsPage.init();
+</script>
+{% endblock %}

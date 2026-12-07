@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}{{ t('login') }} · {{ t('panel_title') }}{% endblock %}
+{% block content %}
+<div class="login-wrap">
+  <form class="card login-card" id="login-form" autocomplete="off">
+    <div class="login-logo">▦</div>
+    <h1>{{ t('panel_title') }}</h1>
+    <p class="muted">{{ t('login') }}</p>
+
+    <label class="field">
+      <span>{{ t('username') }}</span>
+      <input type="text" name="username" id="login-username" autocomplete="username" required>
+    </label>
+    <label class="field">
+      <span>{{ t('password') }}</span>
+      <input type="password" name="password" id="login-password" autocomplete="current-password" required>
+    </label>
+
+    <div class="form-error" id="login-error" hidden></div>
+    <button class="btn btn-primary btn-block" type="submit" id="login-submit">{{ t('sign_in') }}</button>
+  </form>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+document.getElementById('login-form').addEventListener('submit', async (ev) => {
+  ev.preventDefault();
+  const errBox = document.getElementById('login-error');
+  const btn = document.getElementById('login-submit');
+  errBox.hidden = true;
+  btn.disabled = true;
+  btn.textContent = t('logging_in');
+  try {
+    const res = await api('/api/login', {
+      method: 'POST',
+      body: {
+        username: document.getElementById('login-username').value,
+        password: document.getElementById('login-password').value
+      },
+      skipAuthRedirect: true
+    });
+    if (res.ok) { location.href = '/'; return; }
+    errBox.textContent = res.error || t('login_failed');
+    errBox.hidden = false;
+  } catch (e) {
+    errBox.textContent = (e && e.message) || t('server_error');
+    errBox.hidden = false;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = t('sign_in');
+  }
+});
+</script>
+{% endblock %}

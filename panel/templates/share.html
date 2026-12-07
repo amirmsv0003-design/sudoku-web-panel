@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}{{ t('nav_share') }} · {{ t('panel_title') }}{% endblock %}
+{% block content %}
+<div id="share-install" class="card alert" hidden>
+  <h2>{{ t('not_installed') }}</h2>
+  <p>{{ t('install_hint') }}</p>
+</div>
+
+<div id="share-body" hidden>
+  <div class="page-head">
+    <h1>🔗 {{ t('share_title') }}</h1>
+    <div class="page-actions">
+      <label class="field field-inline">
+        <span>{{ t('choose_user') }}</span>
+        <select id="share-user"></select>
+      </label>
+      <button class="btn btn-ghost" id="share-sub">{{ t('subscription_file') }}</button>
+    </div>
+  </div>
+
+  <div class="card panel">
+    <div class="panel-head"><h2>{{ t('share_link') }}</h2>
+      <span class="pill" id="share-server">–</span>
+    </div>
+    <div class="code-row">
+      <code id="share-link" class="link-box">…</code>
+      <button class="btn btn-primary" data-copy="#share-link">{{ t('copy_link') }}</button>
+    </div>
+    <p class="muted" id="share-error" hidden></p>
+
+    <div class="form-actions">
+      <button class="btn btn-ghost" id="yaml-toggle">{{ t('show_yaml') }}</button>
+    </div>
+    <div id="yaml-wrap" hidden>
+      <h3>{{ t('mihomo_yaml') }}</h3>
+      <pre class="code-block" id="share-yaml"></pre>
+      <button class="btn btn-ghost" data-copy="#share-yaml">{{ t('copy') }}</button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+SharePage.init();
+</script>
+{% endblock %}

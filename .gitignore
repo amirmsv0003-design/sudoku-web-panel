@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Virtualenvs
+.venv/
+.venv-*/
+venv/
+
+# Panel runtime state (secrets, auth, TLS certs)
+.state/
+*.log
+initial-credentials.txt
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

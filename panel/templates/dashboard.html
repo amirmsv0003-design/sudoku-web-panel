@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block title %}{{ t('nav_dashboard') }} · {{ t('panel_title') }}{% endblock %}
+{% block content %}
+
+<div id="install-hint" class="card alert" hidden>
+  <h2>{{ t('not_installed') }}</h2>
+  <p>{{ t('install_hint') }}</p>
+  <div class="code-row">
+    <code id="install-cmd">curl -fsSL https://raw.githubusercontent.com/SUDOKU-ASCII/easy-install/main/install.sh -o /tmp/sudoku-dash.sh && sudo bash /tmp/sudoku-dash.sh</code>
+    <button class="btn btn-ghost" data-copy="#install-cmd">{{ t('copy') }}</button>
+  </div>
+</div>
+
+<div id="dash-body" hidden>
+  <div id="dirty-banner" class="banner" hidden>
+    <span>⚠ {{ t('dirty') }}</span>
+    <button class="btn btn-sm btn-primary" id="apply-btn">{{ t('apply_now') }}</button>
+  </div>
+
+  <section class="cards" id="overview-cards">
+    <div class="card stat">
+      <div class="stat-label">{{ t('service_state') }}</div>
+      <div class="stat-value" id="ov-state">–</div>
+      <div class="stat-sub" id="ov-uptime"></div>
+    </div>
+    <div class="card stat">
+      <div class="stat-label">{{ t('egress') }}</div>
+      <div class="stat-value" id="ov-mode">–</div>
+      <div class="stat-sub" id="ov-listen"></div>
+    </div>
+    <div class="card stat">
+      <div class="stat-label">{{ t('kernel') }}</div>
+      <div class="stat-value" id="ov-kernel">–</div>
+      <div class="stat-sub" id="ov-dash"></div>
+    </div>
+    <div class="card stat">
+      <div class="stat-label">{{ t('users_count') }}</div>
+      <div class="stat-value" id="ov-users">–</div>
+      <div class="stat-sub" id="ov-users-sub"></div>
+    </div>
+    <div class="card stat">
+      <div class="stat-label">{{ t('resources') }}</div>
+      <div class="stat-value" id="ov-cpu">–</div>
+      <div class="stat-sub" id="ov-res-sub"></div>
+    </div>
+    <div class="card stat">
+      <div class="stat-label">{{ t('system') }}</div>
+      <div class="stat-value" id="ov-load">–</div>
+      <div class="stat-sub" id="ov-mem"></div>
+    </div>
+  </section>
+
+  <section class="card panel">
+    <div class="panel-head">
+      <h2>▤ {{ t('live_bandwidth') }}</h2>
+      <span class="pill" id="bw-state">–</span>
+    </div>
+    <div class="bw-grid">
+      <div class="bw-rate">
+        <div class="bw-num ok" id="bw-rx">0 B/s</div>
+        <div class="bw-cap">{{ t('rx') }} <span id="bw-rx-mbps" class="muted"></span></div>
+      </div>
+      <div class="bw-rate">
+        <div class="bw-num accent" id="bw-tx">0 B/s</div>
+        <div class="bw-cap">{{ t('tx') }} <span id="bw-tx-mbps" class="muted"></span></div>
+      </div>
+      <div class="bw-side">
+        <div><span class="muted">{{ t('session_total') }}:</span> <span id="bw-tot">–</span></div>
+        <div><span class="muted">{{ t('peak') }}:</span> <span id="bw-peak">–</span></div>
+        <div><span class="muted">{{ t('conns') }}:</span> <span id="bw-conns">0</span></div>
+      </div>
+    </div>
+    <canvas id="bw-chart" height="140"></canvas>
+    <div class="bw-legend">
+      <span class="lg ok">● {{ t('rx') }}</span>
+      <span class="lg accent">● {{ t('tx') }}</span>
+    </div>
+
+    <div class="two-col">
+      <div>
+        <h3>{{ t('top_clients') }}</h3>
+        <table class="table" id="top-table">
+          <thead><tr><th>#</th><th>IP</th><th>{{ t('rx') }}</th><th>{{ t('tx') }}</th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <p class="muted empty" id="top-empty">{{ t('no_active_conns') }}</p>
+      </div>
+      <div>
+        <h3>{{ t('per_user_rates') }}</h3>
+        <table class="table" id="bw-users-table">
+          <thead><tr><th>{{ t('user') }}</th><th>{{ t('state') }}</th><th>{{ t('down') }}</th><th>{{ t('up') }}</th><th>{{ t('used_month') }}</th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <p class="muted empty" id="bw-users-empty" hidden></p>
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+DashboardPage.init();
+</script>
+{% endblock %}

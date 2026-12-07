@@ -1,0 +1,19 @@
+[Unit]
+Description=Sudoku web panel
+After=network.target sudoku.service
+
+[Service]
+Type=simple
+EnvironmentFile=-/etc/default/sudoku-web-panel
+WorkingDirectory=/opt/sudoku-web-panel
+ExecStart=/usr/bin/python3 /opt/sudoku-web-panel/app.py run
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+ProtectSystem=full
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/etc/sudoku /var/log /run
+
+[Install]
+WantedBy=multi-user.target

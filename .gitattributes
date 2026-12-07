@@ -1,0 +1,15 @@
+# Normalize all text files to LF so the panel installs correctly on Linux.
+* text=auto eol=lf
+
+*.sh text eol=lf
+*.service text eol=lf
+*.py text eol=lf
+*.html text eol=lf
+*.css text eol=lf
+*.js text eol=lf
+*.md text eol=lf
+*.txt text eol=lf
+
+*.png binary
+*.jpg binary
+*.ico binary

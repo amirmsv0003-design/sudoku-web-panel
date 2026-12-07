@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}{{ t('nav_versions') }} · {{ t('panel_title') }}{% endblock %}
+{% block content %}
+<div id="ver-install" class="card alert" hidden>
+  <h2>{{ t('not_installed') }}</h2>
+  <p>{{ t('install_hint') }}</p>
+</div>
+
+<div id="ver-body" hidden>
+  <div class="page-head">
+    <h1>⬆ {{ t('versions_title') }}</h1>
+    <button class="btn btn-ghost" id="ver-refresh">⟳ {{ t('refresh') }}</button>
+  </div>
+
+  <section class="cards" id="ver-cards">
+    <div class="card stat">
+      <div class="stat-label">{{ t('installed') }}</div>
+      <div class="stat-value" id="ver-current">–</div>
+      <div class="stat-sub" id="ver-latest"></div>
+    </div>
+    <div class="card stat">
+      <div class="stat-label">{{ t('user_control') }}</div>
+      <div class="stat-value" id="ver-users">–</div>
+      <div class="stat-sub">{{ t('needs_052') }}</div>
+    </div>
+    <div class="card stat">
+      <div class="stat-label">{{ t('stats_api') }}</div>
+      <div class="stat-value" id="ver-api">–</div>
+      <div class="stat-sub" id="ver-singbox"></div>
+    </div>
+    <div class="card stat">
+      <div class="stat-label">dash</div>
+      <div class="stat-value" id="ver-dash">–</div>
+      <div class="stat-sub"></div>
+    </div>
+  </section>
+
+  <div class="two-col">
+    <section class="card panel">
+      <div class="panel-head"><h2>{{ t('upgrade_latest') }}</h2></div>
+      <p class="muted" id="ver-upgrade-note"></p>
+      <div class="form-actions">
+        <button class="btn btn-primary" id="upgrade-btn">{{ t('upgrade_latest') }}</button>
+      </div>
+
+      <h3>{{ t('pick_version') }}</h3>
+      <div class="form-actions">
+        <select id="ver-select" class="grow"></select>
+        <button class="btn btn-primary" id="install-ver-btn" disabled>{{ t('install') }}</button>
+      </div>
+    </section>
+
+    <section class="card panel">
+      <div class="panel-head"><h2>{{ t('backups') }}</h2></div>
+      <table class="table">
+        <thead><tr><th>{{ t('installed') }}</th><th></th></tr></thead>
+        <tbody id="backup-tbody"></tbody>
+      </table>
+      <p class="muted empty" id="backup-empty" hidden>{{ t('no_backups') }}</p>
+    </section>
+  </div>
+</div>
+
+<div id="job-modal-root"></div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+VersionsPage.init();
+</script>
+{% endblock %}

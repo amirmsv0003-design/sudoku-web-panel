@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="{{ lang }}" dir="{{ dir }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <link rel="icon" href="data:,">
+  <title>{% block title %}{{ t('panel_title') }}{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+  <script>
+    window.I18N = {{ t_json|safe }};
+    window.LANG = {{ lang|tojson }};
+    window.PANEL_USER = {{ (current_user or '')|tojson }};
+  </script>
+</head>
+<body>
+{% if current_user %}
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="{{ url_for('pages.dashboard') }}">
+      <span class="brand-mark">▦</span>
+      <span class="brand-text">{{ t('panel_title') }}</span>
+    </a>
+    <nav class="nav">
+      <a href="{{ url_for('pages.dashboard') }}" class="{{ 'active' if request.endpoint == 'pages.dashboard' }}">◧ {{ t('nav_dashboard') }}</a>
+      <a href="{{ url_for('pages.users') }}" class="{{ 'active' if request.endpoint == 'pages.users' }}">◉ {{ t('nav_users') }}</a>
+      <a href="{{ url_for('pages.share') }}" class="{{ 'active' if request.endpoint == 'pages.share' }}">🔗 {{ t('nav_share') }}</a>
+      <a href="{{ url_for('pages.versions') }}" class="{{ 'active' if request.endpoint == 'pages.versions' }}">⬆ {{ t('nav_versions') }}</a>
+      <a href="{{ url_for('pages.service') }}" class="{{ 'active' if request.endpoint == 'pages.service' }}">⚙ {{ t('nav_service') }}</a>
+      <a href="{{ url_for('pages.settings') }}" class="{{ 'active' if request.endpoint == 'pages.settings' }}">☰ {{ t('nav_settings') }}</a>
+    </nav>
+    <div class="topbar-actions">
+      <a class="lang-toggle" href="{{ url_for('pages.set_lang', code=lang_other) }}" title="language">{{ 'EN' if lang == 'fa' else 'فارسی' }}</a>
+      <span class="whoami">{{ current_user }}</span>
+      <button class="btn btn-ghost" id="logout-btn" type="button">{{ t('logout') }}</button>
+    </div>
+  </div>
+</header>
+{% endif %}
+
+<main class="container">
+{% block content %}{% endblock %}
+</main>
+
+<div id="toasts" class="toasts"></div>
+<div id="modal-root"></div>
+
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

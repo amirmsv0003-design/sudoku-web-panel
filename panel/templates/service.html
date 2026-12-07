@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}{{ t('nav_service') }} · {{ t('panel_title') }}{% endblock %}
+{% block content %}
+<div id="svc-install" class="card alert" hidden>
+  <h2>{{ t('not_installed') }}</h2>
+  <p>{{ t('install_hint') }}</p>
+</div>
+
+<div id="svc-body" hidden>
+  <div class="page-head">
+    <h1>⚙ {{ t('service_title') }}</h1>
+  </div>
+
+  <section class="cards">
+    <div class="card stat">
+      <div class="stat-label">{{ t('unit') }}</div>
+      <div class="stat-value small" id="svc-name">–</div>
+      <div class="stat-sub" id="svc-init"></div>
+    </div>
+    <div class="card stat">
+      <div class="stat-label">{{ t('service_state') }}</div>
+      <div class="stat-value" id="svc-state">–</div>
+      <div class="stat-sub" id="svc-pid"></div>
+    </div>
+    <div class="card stat">
+      <div class="stat-label">{{ t('egress') }}</div>
+      <div class="stat-value" id="svc-mode">–</div>
+      <div class="stat-sub" id="svc-port"></div>
+    </div>
+  </section>
+
+  <div class="form-actions">
+    <button class="btn btn-primary" data-svc="restart">⟳ {{ t('restart') }}</button>
+    <button class="btn btn-ghost" data-svc="start" id="svc-start">▶ {{ t('start') }}</button>
+    <button class="btn btn-ghost" data-svc="stop" id="svc-stop">■ {{ t('stop') }}</button>
+    <button class="btn btn-ghost" id="logs-refresh">⟳ {{ t('recent_logs') }}</button>
+    <label class="check"><input type="checkbox" id="logs-follow"> {{ t('follow_logs') }}</label>
+  </div>
+
+  <section class="card panel">
+    <div class="panel-head"><h2>{{ t('logs') }}</h2><span class="pill" id="logs-service">–</span></div>
+    <pre class="code-block logs" id="logs-box">{{ t('loading') }}</pre>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+ServicePage.init();
+</script>
+{% endblock %}
