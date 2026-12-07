@@ -40,12 +40,61 @@ command -v openssl >/dev/null 2>&1 || warn "openssl not found — TLS cert gener
 say "installing panel to $INSTALL_DIR"
 mkdir -p "$INSTALL_DIR"
 cp -a "$SRC/." "$INSTALL_DIR/"
-rm -rf "$INSTALL_DIR/.git" "$INSTALL_DIR/.state"
+rm -rf "$INSTALL_DIR/.git" "$INSTALL_DIR/.state" "$INSTALL_DIR/.venv"
 
-say "installing Python dependencies (Flask)"
-"$PYTHON" -m pip install --quiet --disable-pip-version-check -r "$INSTALL_DIR/requirements.txt" \
-  || "$PYTHON" -m pip install --quiet --disable-pip-version-check --break-system-packages -r "$INSTALL_DIR/requirements.txt" \
-  || die "could not install Flask; install it manually: $PYTHON -m pip install flask"
+# ── Python runtime (venv, so we never touch system packages) ───────────────
+VENV_DIR="$INSTALL_DIR/.venv"
+VENV_PY="$VENV_DIR/bin/python"
+PY_RUN=""
+
+install_python_helpers() {
+  say "installing Python support packages (python3-venv / python3-pip)"
+  if command -v apt-get >/dev/null 2>&1; then
+    apt-get update -qq >/dev/null 2>&1 || true
+    DEBIAN_FRONTEND=noninteractive apt-get install -y -qq python3-venv python3-pip >/dev/null 2>&1 || true
+  elif command -v dnf >/dev/null 2>&1; then
+    dnf install -y python3-pip >/dev/null 2>&1 || true
+  elif command -v yum >/dev/null 2>&1; then
+    yum install -y python3-pip >/dev/null 2>&1 || true
+  elif command -v apk >/dev/null 2>&1; then
+    apk add --no-cache py3-pip >/dev/null 2>&1 || true
+  elif command -v pacman >/dev/null 2>&1; then
+    pacman -Sy --noconfirm python-pip >/dev/null 2>&1 || true
+  elif command -v zypper >/dev/null 2>&1; then
+    zypper -n install python3-pip >/dev/null 2>&1 || true
+  fi
+}
+
+create_venv() {
+  rm -rf "$VENV_DIR"
+  "$PYTHON" -m venv "$VENV_DIR" >/dev/null 2>&1
+}
+
+say "creating a Python virtualenv at $VENV_DIR"
+if ! create_venv; then
+  # The venv module is a separate package on Debian/Ubuntu.
+  install_python_helpers
+  create_venv || true
+fi
+
+if [ -x "$VENV_PY" ]; then
+  PY_RUN="$VENV_PY"
+  say "installing Flask (venv)"
+  "$PY_RUN" -m pip install --quiet --disable-pip-version-check --upgrade pip >/dev/null 2>&1 || true
+  "$PY_RUN" -m pip install --quiet --disable-pip-version-check -r "$INSTALL_DIR/requirements.txt" >/dev/null \
+    || die "could not install Flask; run manually: $PY_RUN -m pip install -r $INSTALL_DIR/requirements.txt"
+else
+  warn "could not create a virtualenv — falling back to a system-wide install"
+  "$PYTHON" -m ensurepip --upgrade >/dev/null 2>&1 || true
+  if "$PYTHON" -m pip install --quiet --disable-pip-version-check --break-system-packages \
+       -r "$INSTALL_DIR/requirements.txt" >/dev/null 2>&1; then
+    PY_RUN="$PYTHON"
+    warn "Flask installed system-wide; installing python3-venv is recommended"
+  else
+    die "could not install Flask. Install the venv module and retry:
+  apt-get update && apt-get install -y python3-venv python3-pip"
+  fi
+fi
 
 # ── env file ───────────────────────────────────────────────────────────────
 ENV_FILE="/etc/default/$SERVICE_NAME"
@@ -71,7 +120,7 @@ After=network.target sudoku.service
 Type=simple
 EnvironmentFile=-$ENV_FILE
 WorkingDirectory=$INSTALL_DIR
-ExecStart=$PYTHON $INSTALL_DIR/app.py run
+ExecStart=$PY_RUN $INSTALL_DIR/app.py run
 Restart=on-failure
 RestartSec=3
 # hardening
@@ -93,7 +142,7 @@ elif command -v rc-update >/dev/null 2>&1; then
 #!/sbin/openrc-run
 name="$SERVICE_NAME"
 description="Sudoku web panel"
-command="$PYTHON"
+command="$PY_RUN"
 command_args="$INSTALL_DIR/app.py run"
 command_background=true
 pidfile="/run/$SERVICE_NAME.pid"
@@ -113,7 +162,7 @@ EOF
   rc-service "$SERVICE_NAME" start
   say "service enabled: $SERVICE_NAME (OpenRC)"
 else
-  warn "no systemd/openrc found — start manually: cd $INSTALL_DIR && $PYTHON app.py run"
+  warn "no systemd/openrc found — start manually: cd $INSTALL_DIR && $PY_RUN app.py run"
 fi
 
 # ── firewall (best effort) ─────────────────────────────────────────────────
@@ -139,7 +188,7 @@ else
   CREDS="/etc/sudoku/web-panel/initial-credentials.txt"
   [ -f "$CREDS" ] || CREDS="$INSTALL_DIR/.state/initial-credentials.txt"
   echo "    password: (auto-generated — see $CREDS, or set with:"
-  echo "              python3 $INSTALL_DIR/app.py set-password))"
+  echo "              $PY_RUN $INSTALL_DIR/app.py set-password))"
 fi
 echo "    logs:     journalctl -u $SERVICE_NAME -f   (or: tail -f /var/log/$SERVICE_NAME.log)"
 echo "    uninstall: systemctl disable --now $SERVICE_NAME && rm -rf $INSTALL_DIR $UNIT"

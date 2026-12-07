@@ -23,7 +23,7 @@ ecosystem — everything the terminal dashboard does, in the browser.
 ## Requirements / پیش‌نیازها
 
 - Linux with the **sudoku** server installed via `easy-install` (`/etc/sudoku/config.json` exists)
-- Python **≥ 3.10** and `pip` (Flask is the only dependency)
+- Python **≥ 3.10** with the `venv` module (the installer builds a virtualenv; on Debian/Ubuntu this is `python3-venv`)
 - root (the panel edits `/etc/sudoku`, drives `systemctl`)
 - `openssl` for the HTTPS certificate
 
@@ -59,11 +59,17 @@ python3 /opt/sudoku-web-panel/app.py set-password --username admin
 ## Run manually / اجرای دستی
 
 ```bash
+python3 -m venv .venv
+. .venv/bin/activate
 pip install -r requirements.txt
-python3 app.py run                 # HTTPS on 0.0.0.0:8443
-PANEL_PORT=9000 python3 app.py run
-python3 app.py run --no-tls        # plain HTTP (not recommended)
+
+python app.py run                 # HTTPS on 0.0.0.0:8443
+PANEL_PORT=9000 python app.py run
+python app.py run --no-tls        # plain HTTP (not recommended)
 ```
+
+> On Debian/Ubuntu the `venv` module may be a separate package:
+> `sudo apt-get install -y python3-venv`. The installer handles this automatically.
 
 ### Environment / متغیرها
 
